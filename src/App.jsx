@@ -21,12 +21,14 @@ import MobileHome from "#components/mobile/Home";
 import MobileResume from "#windows/mobile/Resume";
 import MobileFinder from "#windows/mobile/Finder";
 import MobileTerminal from "#windows/mobile/Terminal";
+import AnimatedWallpaper from "#components/AnimatedWallpaper";
 gsap.registerPlugin(Draggable);
 
-const wallpaper = `url(${import.meta.env.BASE_URL}images/wallpaper-bg.jpg)`;
+const wallpaper = `url(${import.meta.env.BASE_URL}images/wallpaper-forecast.png)`;
 
 const App = () => (
   <main style={{ backgroundImage: wallpaper, backgroundSize: "cover", backgroundPosition: "center", backgroundRepeat: "no-repeat" }}>
+    <AnimatedWallpaper />
     <Navbar />
     <MobileNavbar />
 

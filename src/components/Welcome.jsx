@@ -1,94 +1,75 @@
-import { useRef } from "react";
-import gsap from "gsap";
-import { useGSAP } from "@gsap/react";
-import { AlertOctagonIcon } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import "@fontsource/geist-mono/400.css";
+import "@fontsource/jetbrains-mono/700.css";
+import { createEvalsHeadline } from "./EvalsHeadline.js";
 
-const FONT_WEIGHTS = {
-  subtitle: { min: 100, max: 400, default: 100 },
-  title: { min: 400, max: 900, default: 400 },
-};
+const HEADLINE = "Sudhanshu Dubey, applied AI engineer. Evals over vibes.";
+// "I" is glued to "ship" (no-break space) so a wrap never leaves it alone at the end of a line
+const SMALL = "Applied AI engineer. I\u00a0ship LLM systems that are measured, not guessed.";
+// the two halves never break internally: on narrow screens the line wraps at the dot
+const CREDIBILITY = ["Founder, Divinark (since 2023)", "MSc Data Science and AI Strategy, emlyon"];
+const TYPE_MS = 14;
 
-const renderText = (text, className, baseWeight = 400) => {
-  return [...text].map((char, i) => (
-    <span
-      key={i}
-      className={className}
-      style={{ fontVariationSettings: `'wght' ${baseWeight}` }}
-    >
-      {char === " " ? "\u00A0" : char}
-    </span>
-  ));
-};
-
-const setupTextHover = (container, type) => {
-  if (!container) return;
-
-  const letters = container.querySelectorAll("span");
-  const { min, max, default: base } = FONT_WEIGHTS[type];
-
-  const animateLetter = (letter, weight, duration = 0.25) =>
-    gsap.to(letter, {
-      duration,
-      ease: "power2.out",
-      fontVariationSettings: `'wght' ${weight}`,
-    });
-
-  const handleMouseMove = (e) => {
-    const { left } = container.getBoundingClientRect();
-    const mouseX = e.clientX - left;
-
-    letters.forEach((letter) => {
-      const { left: l, width: w } = letter.getBoundingClientRect();
-      const distance = Math.abs(mouseX - (l - left + w / 2));
-      const intensity = Math.exp(-(distance ** 2) / 20000);
-
-      animateLetter(letter, min + (max - min) * intensity);
-    });
-  };
-
-  const handleMouseLeave = () =>
-    letters.forEach((l) => animateLetter(l, base, 0.5));
-
-  container.addEventListener("mousemove", handleMouseMove);
-  container.addEventListener("mouseleave", handleMouseLeave);
-
-  return () => {
-    container.removeEventListener("mousemove", handleMouseMove);
-    container.removeEventListener("mouseleave", handleMouseLeave);
-  };
+const skipTyping = () => {
+  const q = new URLSearchParams(window.location.search);
+  return q.has("hl") || window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 };
 
 const Welcome = () => {
-  const subtitleRef = useRef(null);
-  const titleRef = useRef(null);
+  const blockRef = useRef(null);
+  const preRef = useRef(null);
+  const smallRef = useRef(null);
+  const credRef = useRef(null);
+  const [instant] = useState(skipTyping);
+  const [typed, setTyped] = useState(instant ? SMALL.length : 0);
+  const [credIn, setCredIn] = useState(false);
 
-  useGSAP(() => {
-    const subtitleCleanup = setupTextHover(subtitleRef.current, "subtitle");
-    const titleCleanup = setupTextHover(titleRef.current, "title");
-
+  useEffect(() => {
+    const h = createEvalsHeadline({
+      pre: preRef.current,
+      block: blockRef.current,
+      follow: [smallRef.current, credRef.current], // parallax moves them with the drawn headline
+      onCredVisible: () => setCredIn(true),
+    });
+    let interval = 0;
+    if (instant) {
+      h.typingStarted(performance.now() - 200); // t0 = now
+    } else {
+      const start = performance.now();
+      h.typingStarted(start); // the art starts sweeping 200 ms in, while the line is still typing
+      // count from the clock, not the ticks, so a busy main thread can't slow the typing down
+      interval = setInterval(() => {
+        const n = Math.min(SMALL.length, Math.floor((performance.now() - start) / TYPE_MS));
+        setTyped(n);
+        if (n >= SMALL.length) {
+          clearInterval(interval);
+        }
+      }, TYPE_MS);
+    }
     return () => {
-      subtitleCleanup();
-      titleCleanup();
+      clearInterval(interval);
+      h.destroy();
     };
-  }, []);
+  }, [instant]);
 
   return (
     <section id="welcome">
-      <p ref={subtitleRef}>
-        {renderText(
-          "Hey, I’m Ashu — I build things, break things, then pretend it was ",
-          "max-sm:text-2xl text-3xl font-sans",
-          130
-        )}
-      </p>
-
-      <h1 ref={titleRef} className="mt-7">
-        {renderText(
-          "intentional.",
-          "max-sm:text-7xl text-9xl italic welcome-portfolio-title",
-          400
-        )}
-      </h1>
+      <h1 className="sr-only">{HEADLINE}</h1>
+      <div className="headline-block" ref={blockRef} aria-hidden="true">
+        {/* the untyped part keeps its space, so the line never reflows while typing */}
+        <p className="headline-small" ref={smallRef}>
+          <span className="headline-pill">
+            {SMALL.slice(0, typed)}
+            <span className="headline-untyped">{SMALL.slice(typed)}</span>
+          </span>
+        </p>
+        <pre className="headline-art" ref={preRef} aria-hidden="true" />
+        <p className={`headline-cred${credIn ? " in" : ""}`} ref={credRef}>
+          <span className="headline-pill">
+            <span>{CREDIBILITY[0]} ·</span> <span>{CREDIBILITY[1]}</span>
+          </span>
+        </p>
+      </div>
     </section>
   );
 };

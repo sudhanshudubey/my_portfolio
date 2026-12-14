@@ -334,17 +334,23 @@ body {
       .content {
         @apply py-5 my-5 border-y border-dashed space-y-1;
 
-        li {
+        > li {
+          @apply items-start;
+
           .check {
-            @apply text-[#00A154] w-5;
+            @apply text-[#00A154] w-5 shrink-0;
           }
 
           h3 {
-            @apply font-semibold text-[#00A154] w-32 ms-5;
+            @apply font-semibold text-[#00A154] w-32 ms-5 shrink-0;
           }
 
           ul {
-            @apply flex items-center gap-3;
+            @apply flex flex-1 min-w-0 flex-wrap items-center gap-x-3 gap-y-1;
+
+            li {
+              @apply whitespace-nowrap;
+            }
           }
         }
       }
@@ -921,9 +927,9 @@ body {
     @apply absolute inset-0 pointer-events-none z-0;
     background: linear-gradient(
       180deg,
-      rgba(5, 15, 10, 0.45) 0%,
-      rgba(5, 15, 10, 0.70) 50%,
-      rgba(5, 15, 10, 0.45) 100%
+      rgba(6, 7, 14, 0.15) 0%,
+      rgba(6, 7, 14, 0.35) 50%,
+      rgba(6, 7, 14, 0.10) 100%
     );
   }
 
@@ -969,42 +975,105 @@ body {
   }
 
   #welcome {
-    @apply flex flex-col justify-center items-center absolute select-none w-full px-6 text-center;
-    top: 45%;
-    left: 52%;
+    position: absolute;
+    left: 50%;
+    top: 40%;
     transform: translate(-50%, -50%);
-    color: var(--color-text-primary) !important;
-    text-shadow: 0 1px 12px rgba(0, 0, 0, 0.45);
-    font-family: var(--font-mono) !important;
+    width: min(1100px, calc(100vw - 48px));
+    z-index: 1;
     pointer-events: none;
+    user-select: none;
   }
 
-  /* Lock every descendant to mono — beats any font-sans class that
-     renderText() applies to the subtitle character spans. */
-  #welcome,
-  #welcome p,
-  #welcome h1,
-  #welcome p span,
-  #welcome h1 span,
-  #welcome span.font-sans {
-    font-family: var(--font-mono) !important;
+  #welcome .headline-small {
+    margin: 0 auto;
+    font-family: "Geist Mono", ui-monospace, monospace;
+    font-weight: 400;
+    font-size: clamp(14px, 1.2vw, 18px);
+    line-height: 1.5;
+    letter-spacing: 0.02em;
+    color: rgba(235, 242, 239, 0.88);
+    text-align: center;
+    text-wrap: balance;
+    text-shadow: 0 1px 12px rgba(0, 0, 0, 0.8);
   }
 
-  /* Let mouse events still fire on the actual letters so GSAP hover works,
-     but empty space passes clicks through to folders/dock behind. */
-  #welcome span {
+  #welcome .headline-untyped {
+    visibility: hidden;
+  }
+
+  #welcome .headline-art {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    margin: 16px 0 0;
+    font-family: "JetBrains Mono", monospace;
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: 0;
+    white-space: pre;
+    font-variant-ligatures: none;
+    font-feature-settings: "liga" 0, "calt" 0;
     pointer-events: auto;
+    /* invisible: it only does layout and hover hit-testing. The wallpaper draws the letters (EvalsHeadline paint()) */
+    color: transparent;
+    text-shadow: none;
   }
 
-  #welcome .welcome-portfolio-title {
-    font-family: var(--font-mono) !important;
-    letter-spacing: -0.04em;
-    line-height: 0.92;
-    color: var(--color-accent) !important;
-    font-weight: 700 !important;
-    font-style: normal !important;
-    font-size: clamp(4rem, 9vw, 7rem) !important;
-    text-shadow: 0 0 24px rgba(255, 180, 84, 0.35), 0 2px 8px rgba(0, 0, 0, 0.7);
+  /* each row is exactly one cell (1em, snapped to whole device pixels by EvalsHeadline.js), clipped: █ is 1.32em in
+     this font. The cell grid here is the one the wallpaper draws the letters on */
+  #welcome .headline-art .art-part {
+    position: relative;
+  }
+
+  #welcome .headline-art .art-row {
+    height: var(--row, 1em);
+    overflow-x: visible;
+    overflow-y: clip;
+  }
+
+  #welcome .headline-art.entering .c {
+    opacity: 0;
+  }
+
+  #welcome .headline-cred {
+    margin: 16px 0 0;
+    font-family: "Geist Mono", ui-monospace, monospace;
+    font-weight: 400;
+    font-size: 12px;
+    line-height: 1.5;
+    letter-spacing: 0.04em;
+    color: rgba(235, 242, 239, 0.75);
+    text-shadow: 0 1px 10px rgba(0, 0, 0, 0.85);
+    text-align: center;
+    text-wrap: balance;
+    opacity: 0;
+    transition: opacity 800ms ease;
+  }
+
+  #welcome .headline-cred .headline-pill span {
+    display: inline-block;
+  }
+
+  /* dark blurred pill behind the small and credibility lines, so they read over bright scenes */
+  #welcome .headline-pill {
+    display: inline-block;
+    max-width: 100%;
+    padding: 4px 10px;
+    border-radius: 6px;
+    background: rgba(0, 0, 0, 0.45);
+    -webkit-backdrop-filter: blur(6px);
+    backdrop-filter: blur(6px);
+    text-wrap: balance;
+  }
+
+  #welcome .headline-small .headline-pill {
+    padding: 4px 12px;
+  }
+
+  #welcome .headline-cred.in {
+    opacity: 1;
   }
 
   .font-sans {
@@ -1225,17 +1294,23 @@ body {
       .content {
         @apply py-5 my-5 border-y border-dashed space-y-1;
 
-        li {
+        > li {
+          @apply items-start;
+
           .check {
-            @apply text-[#00A154] w-5;
+            @apply text-[#00A154] w-5 shrink-0;
           }
 
           h3 {
-            @apply font-semibold text-[#00A154] w-32 ms-5;
+            @apply font-semibold text-[#00A154] w-32 ms-5 shrink-0;
           }
 
           ul {
-            @apply flex items-center gap-3;
+            @apply flex flex-1 min-w-0 flex-wrap items-center gap-x-3 gap-y-1;
+
+            li {
+              @apply whitespace-nowrap;
+            }
           }
         }
       }
@@ -1723,4 +1798,14 @@ body {
   body {
     @apply bg-background text-foreground;
   }
+}
+
+/* the box-drawing glyphs and ∂ of JetBrains Mono Bold (the npm subsets leave them out); OFL, see assets/fonts */
+@font-face {
+  font-family: "JetBrains Mono";
+  font-style: normal;
+  font-weight: 700;
+  font-display: block;
+  src: url("./assets/fonts/jetbrains-mono-700-box.woff2") format("woff2");
+  unicode-range: U+2202, U+2500-259F;
 }

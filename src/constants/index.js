@@ -665,28 +665,28 @@ const blogPosts = [
 
 const techStack = [
   {
+    category: "Languages",
+    items: ["Python", "SQL", "TypeScript", "JavaScript"],
+  },
+  {
+    category: "ML & Data",
+    items: ["PyTorch", "scikit-learn", "LightGBM", "pandas", "NumPy", "Databricks"],
+  },
+  {
+    category: "LLMs & Agents",
+    items: ["Ollama", "Local LLM inference", "Tool calling", "Agent telemetry", "LLM evaluation"],
+  },
+  {
+    category: "Forecasting",
+    items: ["Time-series validation", "Walk-forward backtests", "Baselines"],
+  },
+  {
+    category: "Backend & Ops",
+    items: ["FastAPI", "Node.js", "PostgreSQL", "Docker", "GitHub Actions"],
+  },
+  {
     category: "Frontend",
-    items: ["React.js", "Next.js", "TypeScript"],
-  },
-  {
-    category: "AI & Deep Learning",
-    items: ["RAG", "RLM", "Supervised Fine-Tuning (SFT)"],
-  },
-  {
-    category: "Styling",
-    items: ["Tailwind CSS", "Sass", "CSS"],
-  },
-  {
-    category: "Backend",
-    items: ["Node.js", "Express", "NestJS", "Hono"],
-  },
-  {
-    category: "Database",
-    items: ["MongoDB", "PostgreSQL"],
-  },
-  {
-    category: "Language",
-    items: ["Python", "Java", "JavaScript"],
+    items: ["React", "Streamlit"],
   },
 ];
 

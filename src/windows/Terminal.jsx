@@ -23,7 +23,7 @@ const Terminal = () => (
 
       <ul className="content">
         {techStack.map(({ category, items }) => (
-          <li key={category} className="flex items-center">
+          <li key={category} className="flex items-start">
             <Check className="check" size={20} />
             <h3>{category}</h3>
             <ul>
@@ -40,7 +40,7 @@ const Terminal = () => (
 
       <div className="footnote">
         <p>
-          <Check size={20} />5 of 5 stacks loaded successfully (100%)
+          <Check size={20} />{techStack.length} of {techStack.length} stacks loaded successfully (100%)
         </p>
 
         <p className="text-black dark:text-white">

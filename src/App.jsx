@@ -24,10 +24,12 @@ import MobileTerminal from "#windows/mobile/Terminal";
 import AnimatedWallpaper from "#components/AnimatedWallpaper";
 gsap.registerPlugin(Draggable);
 
-const wallpaper = `url(${import.meta.env.BASE_URL}images/wallpaper-forecast.png)`;
+// a still of the ASCII wallpaper's opening frame (aurora, t=0), shown until the live wallpaper has drawn its first
+// frame and faded in over it (AnimatedWallpaper)
+const poster = `url(${import.meta.env.BASE_URL}images/wallpaper-poster.jpg)`;
 
 const App = () => (
-  <main style={{ backgroundImage: wallpaper, backgroundSize: "cover", backgroundPosition: "center", backgroundRepeat: "no-repeat" }}>
+  <main style={{ backgroundColor: "#000", backgroundImage: poster, backgroundSize: "cover", backgroundPosition: "center", backgroundRepeat: "no-repeat" }}>
     <AnimatedWallpaper />
     <Navbar />
     <MobileNavbar />

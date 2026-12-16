@@ -19,7 +19,7 @@ const Resume = () => (
       <h2>Resume.pdf</h2>
 
       <a
-        href="files/CV_%20Sudhanshu.pdf"
+        href="files/Sudhanshu_Dubey_CV.pdf"
         download
         className="cursor-pointer"
         title="Download resume"
@@ -28,7 +28,7 @@ const Resume = () => (
       </a>
     </div>
 
-    <Document className="resume-pdf" file="files/CV_%20Sudhanshu.pdf">
+    <Document className="resume-pdf" file="files/Sudhanshu_Dubey_CV.pdf">
       <Page pageNumber={1} renderTextLayer renderAnnotationLayer />
     </Document>
   </>

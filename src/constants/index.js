@@ -692,6 +692,13 @@ const techStack = [
 
 const socials = [
   {
+    id: 0,
+    text: "Email",
+    icon: `${base}icons/mail.svg`,
+    bg: "#475569",
+    link: "mailto:sudhanshudubey919@gmail.com",
+  },
+  {
     id: 1,
     text: "Github",
     icon: `${base}icons/github.svg`,
@@ -700,7 +707,7 @@ const socials = [
   },
   {
     id: 2,
-    text: "Platform",
+    text: "Blog",
     icon: `${base}icons/atom.svg`,
     bg: "#4bcb63",
     link: "https://sudhanshudubey.github.io/Blog/",
@@ -750,22 +757,10 @@ const photosLinks = [
 ];
 
 const gallery = [
-  {
-    id: 1,
-    img: ``,
-  },
-  {
-    id: 2,
-    img: ``,
-  },
-  {
-    id: 3,
-    img: ``,
-  },
-  {
-    id: 4,
-    img: ``,
-  },
+  { id: 1, img: `${base}images/IMG_2985.jpg`, title: "At Google" },
+  { id: 2, img: `${base}images/IMG_2486.JPG`, title: "Portrait" },
+  { id: 3, img: `${base}images/4LB3RT.png`, title: "Einstein's block universe (blog)" },
+  { id: 4, img: `${base}images/entanglement.png`, title: "Quantum entanglement (blog)" },
 ];
 
 export {
@@ -789,7 +784,7 @@ const WORK_LOCATION = {
     // ▶ Project 1
     {
       id: 5,
-      name: "Gta_landing_page",
+      name: "GTA Landing Page",
       icon: `${base}images/folder.png`,
       kind: "folder",
       position: "top-10 left-10",
@@ -961,7 +956,7 @@ const WORK_LOCATION = {
     // ▶ Project 6
     {
       id: 10,
-      name: "Forecasting platform",
+      name: "Forecasting Platform",
       icon: `${base}images/folder.png`,
       kind: "folder",
       position: "top-40 left-80",
@@ -993,7 +988,7 @@ const WORK_LOCATION = {
     // ▶ Project 7
     {
       id: 11,
-      name: "ML_Class_Project",
+      name: "ML Class Project",
       icon: `${base}images/folder.png`,
       kind: "folder",
       position: "top-60 left-20",
@@ -1025,6 +1020,11 @@ const WORK_LOCATION = {
   ],
 };
 
+// the order projects appear in: AI/ML work first
+const PROJECT_ORDER = ["Divinark AI", "Forecasting Platform", "ML Class Project", "Divinark VC", "Cryptoverse", "Web3 Crowdfund", "GTA Landing Page"];
+const rank = (name) => (PROJECT_ORDER.indexOf(name) + 1 || PROJECT_ORDER.length + 1);
+WORK_LOCATION.children.sort((a, b) => rank(a.name) - rank(b.name));
+
 const ABOUT_LOCATION = {
   id: 2,
   type: "about",
@@ -1034,41 +1034,10 @@ const ABOUT_LOCATION = {
   children: [
     {
       id: 1,
-      name: "Google_conference.png",
-      icon: `${base}images/IMG_2985.jpg`,
-      kind: "file",
-      fileType: "img",
-      position: "top-32 left-80",
-      imageUrl: `${base}images/IMG_2985.jpg`,
-    },
-
-    {
-      id: 2,
-      name: "Meeeeee",
-      icon: `${base}images/IMG_2486.JPG`,
-      kind: "file",
-      fileType: "img",
-      position: "top-52 left-80",
-      imageUrl: `${base}images/IMG_2486.JPG`,
-    },
-
-    {
-      id: 3,
-      name: "Awwkward",
-      icon: `${base}images/IMG_3006.JPG`,
-      kind: "file",
-      fileType: "img",
-      position: "top-52 left-80",
-      imageUrl: `${base}images/IMG_3006.JPG`,
-    },
-    
-    {
-      id: 2,
       name: "about-me.txt",
       icon: `${base}images/txt.png`,
       kind: "file",
       fileType: "txt",
-      position: "top-60 left-5",
       subtitle: "Evals over vibes",
       description: [
         "Hi, I'm Sudhanshu. I'm doing an MSc in Data Science & AI Strategy at emlyon business school in Paris (2025–2027), and I'm looking for applied AI and LLM engineering work.",
@@ -1076,8 +1045,24 @@ const ABOUT_LOCATION = {
         "Now I build and test LLM agents. My main project, Divinark AI, adds local Ollama inference, telemetry and a failure investigator to a terminal coding agent, and tests how far you can trust the graders that score it.",
         "I also work on forecasting: demand forecasting for VIVAIA, and a retail simulation where a lower forecast error didn't always mean fewer stock-outs.",
         "The rule I try to work by: measure it before you claim it. That's what \"evals over vibes\" on the front page means.",
-        "Outside of work, I'm learning French, slowly.",
+        "Outside of work, I'm learning French and exploring physics. I'm curious about how reality works at its most basic level, and I write explainers on ideas like Einstein's block universe and quantum entanglement on my blog (open Articles in the Dock).",
       ],
+    },
+    {
+      id: 2,
+      name: "at-google.jpg",
+      icon: `${base}images/IMG_2985.jpg`,
+      kind: "file",
+      fileType: "img",
+      imageUrl: `${base}images/IMG_2985.jpg`,
+    },
+    {
+      id: 3,
+      name: "portrait.jpg",
+      icon: `${base}images/IMG_2486.JPG`,
+      kind: "file",
+      fileType: "img",
+      imageUrl: `${base}images/IMG_2486.JPG`,
     },
   ],
 };
@@ -1108,21 +1093,15 @@ const TRASH_LOCATION = {
   children: [
     {
       id: 1,
-      name: "trash1.png",
-      icon: `${base}images/Wallpaper pc pulple aesthetic y2k.webp`,
+      name: "vibes-based-eval.txt",
+      icon: `${base}images/txt.png`,
       kind: "file",
-      fileType: "img",
-      position: "top-10 left-10",
-      imageUrl: `${base}images/Wallpaper pc pulple aesthetic y2k.webp`,
-    },
-    {
-      id: 2,
-      name: "trash2.png",
-      icon: `${base}images/levi-ackerman-red-glitch-profile-desktop-wallpaper-4K.jpg`,
-      kind: "file",
-      fileType: "img",
-      position: "top-40 left-80",
-      imageUrl: `${base}images/levi-ackerman-red-glitch-profile-desktop-wallpaper-4K.jpg`,
+      fileType: "txt",
+      subtitle: "vibes-based-eval.txt",
+      description: [
+        "\"It looked right when I tried it.\"",
+        "Moved to Trash. See the front page.",
+      ],
     },
   ],
 };

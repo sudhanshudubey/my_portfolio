@@ -6,8 +6,8 @@ import { createEvalsHeadline } from "./EvalsHeadline.js";
 const HEADLINE = "Sudhanshu Dubey, applied AI engineer. Evals over vibes.";
 // "I" is glued to "ship" (no-break space) so a wrap never leaves it alone at the end of a line
 const SMALL = "Applied AI engineer. I\u00a0ship LLM systems that are measured, not guessed.";
-// the two halves never break internally: on narrow screens the line wraps at the dot
-const CREDIBILITY = ["Founder, Divinark (since 2023)", "MSc Data Science and AI Strategy, emlyon"];
+// a HUD-style label: one line on desktop; below 700px the two halves stack as two explicit lines
+const CREDIBILITY = ["Founder, Divinark · since 2023", "MSc Data Science & AI Strategy, emlyon"];
 const TYPE_MS = 14;
 
 const skipTyping = () => {
@@ -58,15 +58,17 @@ const Welcome = () => {
       <div className="headline-block" ref={blockRef} aria-hidden="true">
         {/* the untyped part keeps its space, so the line never reflows while typing */}
         <p className="headline-small" ref={smallRef}>
-          <span className="headline-pill">
+          <span className="headline-text">
             {SMALL.slice(0, typed)}
             <span className="headline-untyped">{SMALL.slice(typed)}</span>
           </span>
         </p>
         <pre className="headline-art" ref={preRef} aria-hidden="true" />
         <p className={`headline-cred${credIn ? " in" : ""}`} ref={credRef}>
-          <span className="headline-pill">
-            <span>{CREDIBILITY[0]} ·</span> <span>{CREDIBILITY[1]}</span>
+          <span className="headline-text">
+            <span className="half">{CREDIBILITY[0]}</span>
+            <span className="sep" aria-hidden="true">/</span>
+            <span className="half">{CREDIBILITY[1]}</span>
           </span>
         </p>
       </div>

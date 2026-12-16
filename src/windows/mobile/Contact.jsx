@@ -10,19 +10,19 @@ const MobileContactContent = () => {
       <div className="content">
         <img
           src={`${import.meta.env.BASE_URL}images/IMG_2486.JPG`}
-          alt="Adrian"
-          className="w-20 rounded-full"
+          alt="Sudhanshu Dubey"
+          className="size-20 rounded-full object-cover"
         />
 
         <h3>Let's Connect</h3>
-        <p>Got an idea? A bug to squash? Or just wanna talk tech? I'm in.</p>
+        <p>I'm looking for applied AI and LLM engineering internships. The quickest way to reach me is email or LinkedIn.</p>
 
         <ul>
           {socials.map(({ id, bg, link, icon, text }) => (
             <li key={id} style={{ backgroundColor: bg }}>
               <a
                 href={link}
-                target="_blank"
+                target={link.startsWith("mailto:") ? undefined : "_blank"}
                 rel="noopener noreferrer"
                 title={text}
               >

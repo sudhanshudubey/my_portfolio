@@ -59,12 +59,12 @@ const Finder = () => {
 
         <ul className="content">
           {activeLocation?.children?.map((item) => (
-            <li
-              key={item.id}
-              className={item.position}
-              onClick={() => openItem(item)}
-            >
-              <img src={item.icon} alt={item.name} />
+            <li key={`${item.kind}-${item.id}-${item.name}`} onClick={() => openItem(item)} title={item.name}>
+              <img
+                src={item.icon}
+                alt={item.name}
+                className={clsx(item.fileType === "img" && "thumb")}
+              />
               <p>{item.name}</p>
             </li>
           ))}

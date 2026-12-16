@@ -16,7 +16,7 @@ const TextFile = () => {
         <h2>{name}</h2>
       </div>
 
-      <div className="p-5 space-y-7">
+      <div className="txt-body p-5 space-y-5">
         {image && <img src={image} alt={name} className="w-20 rounded-full" />}
 
         {subtitle && <h1 className="font-bold">{subtitle}</h1>}

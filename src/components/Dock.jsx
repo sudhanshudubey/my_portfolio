@@ -5,7 +5,6 @@ import { Tooltip as ReactTooltip } from "react-tooltip";
 
 import { dockApps } from "#constants";
 import useWindowStore from "#store/window";
-import clsx from "clsx";
 
 const Dock = () => {
   const { openWindow, closeWindow, windows } = useWindowStore();
@@ -69,13 +68,11 @@ const Dock = () => {
   return (
     <section id="dock">
       <div ref={dockRef} className="dock-container">
-        {dockApps.map(({ id, name, icon, canOpen, showOnMobile }) => (
+        {dockApps.map(({ id, name, icon, canOpen }) => (
           <ul
             key={id ?? name}
-            className={clsx(
-              "relative flex justify-center",
-              !showOnMobile && "max-sm:hidden"
-            )}
+            // all six apps show at every size; below 900px the icons shrink to fit (index.css #dock)
+            className="relative flex justify-center shrink-0"
           >
             <li>
               <button

@@ -12,13 +12,13 @@ const MobilePhotosContent = () => {
 
       <div className="gallery">
         <ul>
-          {gallery.map(({ id, img }) => (
+          {gallery.map(({ id, img, title }) => (
             <li
               key={id}
               onClick={() =>
                 openWindow("imgfile", {
                   id,
-                  name: "Gallery image",
+                  name: title || "Gallery image",
                   icon: `${import.meta.env.BASE_URL}images/image.png`,
                   kind: "file",
                   fileType: "img",
@@ -26,7 +26,7 @@ const MobilePhotosContent = () => {
                 })
               }
             >
-              <img src={img} alt={`Gallery image ${id}`} />
+              <img src={img} alt={title || `Gallery image ${id}`} />
             </li>
           ))}
         </ul>

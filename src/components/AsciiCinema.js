@@ -27,12 +27,18 @@ const TRANSITION_START = 5.4;
 const TRANSITION_SECONDS = 0.6;
 const PRELOAD_LEAD = 0.8; // start the next clip this long before its transition
 const CLIP_START = 1.0;   // seconds into each clip
-const SCRIM = 0.45;
+// light, edgeless scrim behind the headline text, sized to the actual line boxes (small line, art, credibility line)
+const SCRIM = 0.14;        // constant, every scene
+const SCRIM_PHONE = 0.1;   // < 700px wide
+const SCRIM_PAD = 16;      // CSS px past the outermost text where the scrim reaches zero
+const SCRIM_FALL_MIN = 60; // CSS px; the fade is 50% of the scrim's smaller half-size, at least this
 const HEAD_CELL = 5;       // CSS px, height of the headline's own glyph grid (width 0.6x), fixed on screen
 const HEAD_DILATE = 8;     // CSS px, how far around the headline letters the wallpaper is darkened
+const HEAD_DARKEN = 0.18;  // how much the wallpaper darkens around the headline letters
 const SCENE_LIGHT = 0.12;  // headline brightness gain next to the scene's brightest spot (auto-focus point)
 const LIGHT_EASE = 0.6;    // s, smoothing of the light position
 const LIGHT_OFF = typeof location !== "undefined" && new URLSearchParams(location.search).get("light") === "0"; // dev: ?light=0
+const SCRIM_OFF = typeof location !== "undefined" && new URLSearchParams(location.search).get("scrim") === "0"; // dev: ?scrim=0
 const HIT = { seconds: 0.22, splitPx: 3, shakePx: [2, 3], shakeStep: 0.06 }; // snap hit on the headline
 const GLYPH_GAIN = 2.2;   // glyph strokes cover ~1/3 of a cell, so they are drawn brighter than the source
 const UNDERLAY_ZOOMED = 0.12;  // glyphs dominate while the camera is in close
@@ -435,7 +441,7 @@ const GLYPH_FRAG = /* glsl */ `
       vec3 a = headAt(p + o), b = headAt(p + 0.5 * o);
       d = max(d, max(max(a.r, a.g), max(b.r, b.g)));
     }
-    wall *= 1.0 - 0.25 * smoothstep(0.02, 0.2, d);
+    wall *= 1.0 - ${HEAD_DARKEN.toFixed(2)} * smoothstep(0.02, 0.2, d);
     if (uHitSplit > 0.01) {
       // snap hit: red drawn 3 px right, blue 3 px left, on the headline only
       vec4 lr = letters(p - vec2(uHitSplit, 0.0)), lg = letters(p), lb = letters(p + vec2(uHitSplit, 0.0));
@@ -523,11 +529,13 @@ const FINISH_FRAG = /* glsl */ `
     vec3 col = texture2D(tDiffuse, vUv).rgb;
     vec2 d = (vUv - 0.5) * vec2(uRes.x / uRes.y, 1.0);
     col *= 1.0 - 0.2 * smoothstep(0.35, 1.0, length(d));
-    vec2 q = gl_FragCoord.xy - uScrimC;
+    // rounded rectangle around the text (corner radius = the fade); full strength inside, fading to exactly 0 at
+    // its edge, which is SCRIM_PAD past the outermost text: no visible edge, nothing darkened further out
     vec2 R = max(uScrimR, vec2(1.0));
-    float k0 = length(q / R), k1 = length(q / (R * R));
-    float sd = k0 * (k0 - 1.0) / max(k1, 1e-6);                       // ~signed distance to the ellipse, px
-    col *= 1.0 - uScrim * (1.0 - smoothstep(0.0, uScrimFall, sd));
+    float rc = min(uScrimFall, min(R.x, R.y));
+    vec2 q = abs(gl_FragCoord.xy - uScrimC) - (R - rc);
+    float sd = length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - rc;  // signed distance to the edge, px
+    col *= 1.0 - uScrim * (1.0 - smoothstep(-uScrimFall, 0.0, sd));
     gl_FragColor = vec4(col * uDim, 1.0);
   }
 `;
@@ -850,6 +858,7 @@ function corpusTexture(text, indexOf) {
 /* ------------------------------------------------------------------ */
 
 const once = (el, ev) => new Promise((res) => el.addEventListener(ev, res, { once: true }));
+const CUE = { canplayMs: 10000, seekMs: 4000, seekRetries: 2 };
 const within = (p, ms) => Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error("timeout")), ms))]);
 
 function makeClip(file) {
@@ -858,36 +867,80 @@ function makeClip(file) {
   v.defaultMuted = true;
   v.playsInline = true;
   v.setAttribute("playsinline", "");
-  v.preload = "metadata"; // only the playing and the next clip load fully (see cue)
+  v.preload = "none"; // no src yet: nothing is fetched until warm() (see fetchClip)
   v.loop = false;
   v.crossOrigin = "anonymous";
   v.style.display = "none";
-  v.src = `${BASE}scenes/${file}`;
   const tex = new THREE.VideoTexture(v);
   tex.colorSpace = THREE.SRGBColorSpace;
   tex.minFilter = THREE.LinearFilter;
   tex.magFilter = THREE.LinearFilter;
   tex.generateMipmaps = false;
-  return { v, tex, ready: false, gain: 1, p90: 0.7 };
+  return { v, tex, file, ready: false, gain: 1, p90: 0.7 };
+}
+
+// Each clip is downloaded exactly once, into memory, and played from a blob URL. Chrome suspends a paused player
+// that sits idle for ~15s and drops its buffer; streamed from the network, resuming it re-downloads the whole
+// file (every time, with the HTTP cache off or expired). From a blob, it re-reads memory instead.
+// Downloads run one at a time, in the order they are needed, so the clip on screen next never shares bandwidth
+// with clips needed later. If fetch fails, the element streams the file instead.
+let fetchQueue = Promise.resolve();
+function fetchClip(clip) {
+  if (clip.fetching) return clip.fetching;
+  const url = `${BASE}scenes/${clip.file}`;
+  clip.fetching = fetchQueue = fetchQueue.then(async () => {
+    const { v } = clip;
+    if (clip.disposed) return; // the wallpaper was torn down while this waited in the queue
+    try {
+      const r = await fetch(url);
+      if (!r.ok) throw new Error(`HTTP ${r.status}`);
+      const blob = await r.blob();
+      if (clip.disposed) return;
+      clip.blobUrl = URL.createObjectURL(blob);
+      v.src = clip.blobUrl;
+    } catch (e) {
+      console.warn(`[ascii] ${clip.file} could not be fetched (${e.message}), streaming it instead`);
+      v.src = url;
+    }
+    v.preload = "auto";
+    v.load(); // the element's first and only load()
+  });
+  return clip.fetching;
+}
+// start preloading a clip (no seek); safe to call any number of times
+const warm = (clip) => { fetchClip(clip); };
+
+function canPlay(v, ms) {
+  if (v.readyState >= 3) return Promise.resolve();
+  return within(once(v, "canplay"), ms);
 }
 
 // seek, optionally play, and resolve once 'seeked' fired and a frame has arrived.
 // Every wait has a timeout: a clip that stalls is reported (ready stays false) and cued again by the loop,
 // instead of freezing the timeline forever.
 async function cue(clip, time, play) {
-  const { v } = clip;
+  const { v, file } = clip;
   clip.ready = false;
-  v.preload = "auto";
+  await fetchClip(clip); // download time is not a load failure: the timeline holds the scene until the clip is ready
+  if (clip.disposed) return; // torn down meanwhile (e.g. React StrictMode's throwaway first mount in dev)
   try {
-    if (v.readyState < 1) {
-      if (v.networkState !== HTMLMediaElement.NETWORK_LOADING) v.load();
-      await within(once(v, "loadedmetadata"), 6000);
+    v.preload = "auto";
+    await canPlay(v, CUE.canplayMs);
+    // seek; if it stalls, ask again on the same element (never reload it)
+    let ok = false;
+    for (let attempt = 0; attempt <= CUE.seekRetries && !ok; attempt++) {
+      const seeked = once(v, "seeked");
+      v.currentTime = time;
+      try {
+        await within(seeked, CUE.seekMs);
+        ok = true;
+      } catch (e) {
+        if (attempt === CUE.seekRetries) throw e;
+      }
     }
-    const seeked = once(v, "seeked");
-    v.currentTime = time;
-    await within(seeked, 4000);
   } catch (e) {
-    console.warn(`[ascii] ${v.src.split("/").pop()} did not load in time, will retry`, e.message);
+    if (clip.disposed) return;
+    console.warn(`[ascii] ${file} did not load in time, will retry`, e.message);
     return;
   }
   if (play) await v.play().catch(() => {});
@@ -950,6 +1003,9 @@ export function asciiCinema(canvas, opts = {}) {
   const fsScene = (material) => { const s = new THREE.Scene(); s.add(new THREE.Mesh(quad, material)); return s; };
 
   const clips = SCENES.map((s) => makeClip(s.file));
+  // when scene k starts, clips k+1 and k+2 start downloading: k+1's transition is 5.4 s away and was already warmed
+  // at the start of scene k-1 (11.4 s ahead), so every clip has well over 6 s
+  const warmAhead = (k) => [1, 2].forEach((d) => warm(clips[(k + d) % clips.length]));
 
   // underlay: quarter-res copy of a scene, blurred in two passes
   const rtOpts = { type: THREE.HalfFloatType, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, depthBuffer: false };
@@ -985,6 +1041,7 @@ export function asciiCinema(canvas, opts = {}) {
       uHeadCell: { value: new THREE.Vector2(3, 5) }, uHeadCols: { value: 1 }, uHeadDil: { value: 8 }, tSceneCol: { value: null },
       tSceneColB: { value: null }, uHeadTrans: { value: 0 }, uHeadShift: { value: new THREE.Vector2() }, uHit: { value: 0 }, uHitSplit: { value: 0 },
       uLight: { value: new THREE.Vector2() }, uLightNorm: { value: 1 }, uLightAmt: { value: SCENE_LIGHT },
+
     },
   }));
   const bloom = new UnrealBloomPass(new THREE.Vector2(1, 1), 0.6, 0.5, 0.75);
@@ -1128,16 +1185,22 @@ export function asciiCinema(canvas, opts = {}) {
   function measureHeadline() {
     const el = headline ? document.querySelector(headline) : null;
     let l = Infinity, tp = Infinity, r = -Infinity, b = -Infinity;
-    (el ? el.querySelectorAll("p, h1, h2") : []).forEach((p) => {
-      const rc = p.getBoundingClientRect();
-      if (rc.width < 1 || rc.height < 1) return;
+    const add = (rc) => {
+      if (!rc || rc.width < 1 || rc.height < 1) return;
       l = Math.min(l, rc.left); tp = Math.min(tp, rc.top); r = Math.max(r, rc.right); b = Math.max(b, rc.bottom);
-    });
+    };
+    if (el) {
+      // the text itself, not its containers: each line box of the small line, each art block, each credibility half
+      el.querySelectorAll(".headline-small .headline-text").forEach((t) => [...t.getClientRects()].forEach(add));
+      el.querySelectorAll(".headline-art .art-part").forEach((t) => add(t.getBoundingClientRect()));
+      el.querySelectorAll(".headline-cred .half").forEach((t) => add(t.getBoundingClientRect()));
+    }
     scrimFound = l < r;
     if (!scrimFound) return;
+    const rx = (r - l) / 2 + SCRIM_PAD, ry = (b - tp) / 2 + SCRIM_PAD;
     fu.uScrimC.value.set(((l + r) / 2) * dpr, (window.innerHeight - (tp + b) / 2) * dpr);
-    fu.uScrimR.value.set(((r - l) / 2) * 1.08 * dpr, ((b - tp) / 2) * 1.2 * dpr);
-    fu.uScrimFall.value = 80 * dpr;
+    fu.uScrimR.value.set(rx * dpr, ry * dpr);
+    fu.uScrimFall.value = Math.max(SCRIM_FALL_MIN, 0.5 * Math.min(rx, ry)) * dpr;
   }
   function resize() {
     const w = window.innerWidth, h = window.innerHeight;
@@ -1269,9 +1332,7 @@ export function asciiCinema(canvas, opts = {}) {
     cu.uTracking.value = E.glitch.trackingBar ? 1 : 0;
 
     if (frameNo % 30 === 0) measureHeadline();
-    // the scrim made the DOM headline readable; the headline is now part of the image and darkens its own
-    // surroundings (HEAD_DILATE), so the scrim would only dim the letters
-    fu.uScrim.value = scrimFound && gu.uHeadOn.value < 0.5 ? SCRIM : 0;
+    fu.uScrim.value = scrimFound && !SCRIM_OFF ? (window.innerWidth < 700 ? SCRIM_PHONE : SCRIM) : 0;
     grainPass.uniforms.uFrame.value = frameNo++;
     composer.render();
     canvas.dataset.scene = (inTrans && trans > 0.5 ? B : A).name;
@@ -1289,7 +1350,11 @@ export function asciiCinema(canvas, opts = {}) {
     clearInterval(coverTimer);
     window.removeEventListener("resize", resize);
     document.removeEventListener("visibilitychange", syncRunning);
-    for (const c of clips) { c.v.pause(); c.v.removeAttribute("src"); c.v.load(); c.tex.dispose(); }
+    for (const c of clips) {
+      c.disposed = true;
+      c.v.pause(); c.v.removeAttribute("src"); c.v.load(); c.tex.dispose();
+      if (c.blobUrl) URL.revokeObjectURL(c.blobUrl);
+    }
     for (const t of Object.values(rt)) t.dispose();
     sceneCol.forEach((t) => t.dispose());
     sceneColB.forEach((t) => t.dispose());
@@ -1371,6 +1436,7 @@ export function asciiCinema(canvas, opts = {}) {
       nextCued = false;
       af = null;
       snapped = false;
+      warmAhead(cur);
       if (DEV) console.info(`[ascii] scene ${cur + 1}/${SCENES.length}: ${SCENES[cur].name}`);
     }
     const trans = tau >= TRANSITION_START ? (tau - TRANSITION_START) / TRANSITION_SECONDS : null;
@@ -1415,6 +1481,8 @@ export function asciiCinema(canvas, opts = {}) {
 
   (async () => {
     await buildGlyphs();
+    warm(clips[0]); // first in the download queue
+    warmAhead(0);   // then the next two, each at least 6s before its transition
     await cue(clips[0], CLIP_START, true);
     if (disposed) return;
     running = true;

@@ -8,10 +8,12 @@ const MobileHome = () => {
     <section id="mobile-home">
       <ul>
         <li onClick={() => openWindow("resume")}>
-          <img src={`${import.meta.env.BASE_URL}images/pages.png`} alt="pages" />
+          <img src={`${import.meta.env.BASE_URL}images/pages.png`} alt="" />
+          <p>Resume</p>
         </li>
         <li onClick={() => openWindow("terminal")}>
-          <img src={`${import.meta.env.BASE_URL}images/terminal.png`} alt="terminal" />
+          <img src={`${import.meta.env.BASE_URL}images/terminal.png`} alt="" />
+          <p>Skills</p>
         </li>
       </ul>
     </section>

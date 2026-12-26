@@ -784,7 +784,7 @@ const WORK_LOCATION = {
     // ▶ Project 1
     {
       id: 5,
-      name: "GTA Landing Page",
+      name: "Speaker ID",
       icon: `${base}images/folder.png`,
       kind: "folder",
       position: "top-10 left-10",
@@ -792,26 +792,36 @@ const WORK_LOCATION = {
       children: [
         {
           id: 1,
-          name: "Gta_landing_page.txt",
+          name: "Speaker ID.txt",
           icon: `${base}images/txt.png`,
           kind: "file",
           fileType: "txt",
           position: "top-5 left-10",
           description: [
-            "The GTA landing page is a sleek and modern platform designed for showcasing the latest GTA releases.",
-            "Instead of a cluttered, outdated site, users get a visually stunning experience with easy access to game details, trailers, and news.",
-            "The page features immersive visuals, intuitive navigation, and dynamic content sections that highlight the excitement of the GTA universe.",
-            "It's built with Next.js and Tailwind, ensuring fast performance, responsive design, and a clean, premium look.",
+            "Who is speaking? A speaker recognition project from my deep learning course at emlyon: 35 classmates, 5 short recordings each.",
+            "My first model scored 100%. On a simulated new microphone it fell to 28%, and it could still name the speaker from only the quietest 10% of each clip (58%, chance is 3%). It had partly learned the room and the microphone, not the voice.",
+            "A pretrained speaker model (WavLM, fine-tuned for speaker verification) held up much better: 96% on the class recordings and 69% on the simulated new microphone.",
+            "The demo runs that model in your browser: record two or more people, then it guesses who is talking. No recording leaves your device.",
+            "Limits: one recording session per person, only three real new-microphone tests, and it always picks someone, even a stranger.",
           ],
         },
         {
           id: 2,
-          name: "gta6.com",
+          name: "live demo",
           icon: `${base}images/safari.png`,
           kind: "file",
           fileType: "url",
-          href: "https://sudhanshu-gta-clone.netlify.app",
+          href: "https://sudhanshudubey.github.io/speaking-model/",
           position: "top-10 right-20",
+        },
+        {
+          id: 3,
+          name: "github repo",
+          icon: `${base}images/safari.png`,
+          kind: "file",
+          fileType: "url",
+          href: "https://github.com/sudhanshudubey/speaking-model",
+          position: "top-20 left-20",
         },
       ],
     },
@@ -922,7 +932,7 @@ const WORK_LOCATION = {
     // ▶ Project 5
     {
       id: 9,
-      name: "Web3 Crowdfund",
+      name: "Do Patterns Survive?",
       icon: `${base}images/folder.png`,
       kind: "folder",
       position: "top-40 left-60",
@@ -930,26 +940,36 @@ const WORK_LOCATION = {
       children: [
         {
           id: 1,
-          name: "Web3 Crowdfund Project.txt",
+          name: "Do Patterns Survive.txt",
           icon: `${base}images/txt.png`,
           kind: "file",
           fileType: "txt",
           position: "top-5 left-10",
           description: [
-            "Web3 Crowdfund is a blockchain-powered fundraising platform for decentralized campaigns and community-led projects.",
-            "It makes it easy to create, back, and manage campaigns with transparent token-based funding mechanics.",
-            "By combining decentralized finance with intuitive design, it opens fundraise flows to both creators and supporters.",
-            "The build is centered on Web3 infrastructure, smart contract integration, and responsive UX.",
+            "Two published claims, one test. A 2015 paper says the galaxy PG 1553+113 brightens every 2.18 years. A 2002 paper says stocks do better from November to April. I froze each pattern at its original data and checked it on the years that came after.",
+            "The galaxy's rhythm held up: only about 0.6% of 2,000 simulated galaxies with no rhythm matched as well. The stock market pattern was much weaker: about 8% of shuffled markets did just as well, so it could be luck.",
+            "Real doesn't mean useful. Using all past data, the rhythm barely improved forecasts. Using only the last 5 years, it cut squared error by 10 to 16% from 13 weeks ahead. I tried that second version after seeing the first result, and it's borderline significant.",
+            "I tested the method too: it finds a known rhythm in prime numbers, and finds nothing in three comparison galaxies.",
+            "Time series course project at emlyon, with public data from NASA's Fermi telescope and Kenneth French's library.",
           ],
         },
         {
           id: 2,
-          name: "web3-crowdfund.com",
+          name: "simulator",
           icon: `${base}images/safari.png`,
           kind: "file",
           fileType: "url",
-          href: "https://thirdweb.com/login?next=%2Fcontracts%2Fdeploy%2FQmUNb6tbkwcdUnyAtYzKtLasxHNmLknwbfziaQUzMF3f8n",
-          position: "top-20 right-20",
+          href: `${base}projects/pattern_simulator.html`,
+          position: "top-10 right-20",
+        },
+        {
+          id: 3,
+          name: "full report",
+          icon: `${base}images/safari.png`,
+          kind: "file",
+          fileType: "url",
+          href: `${base}projects/patterns_report.html`,
+          position: "top-20 left-20",
         },
       ],
     },
@@ -1021,7 +1041,7 @@ const WORK_LOCATION = {
 };
 
 // the order projects appear in: AI/ML work first
-const PROJECT_ORDER = ["Divinark AI", "Forecasting Platform", "ML Class Project", "Divinark VC", "Cryptoverse", "Web3 Crowdfund", "GTA Landing Page"];
+const PROJECT_ORDER = ["Divinark AI", "Do Patterns Survive?", "Forecasting Platform", "Speaker ID", "ML Class Project", "Divinark VC", "Cryptoverse"];
 const rank = (name) => (PROJECT_ORDER.indexOf(name) + 1 || PROJECT_ORDER.length + 1);
 WORK_LOCATION.children.sort((a, b) => rank(a.name) - rank(b.name));
 
